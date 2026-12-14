@@ -1,0 +1,110 @@
+package com.hd.notes.ui.editor
+
+import com.hd.notes.domain.model.Note
+import com.hd.notes.domain.repository.NoteRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class NoteEditorViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun newNote_autoSavesAfterDebounce_andIgnoresEmptyNotes() = runTest {
+        val repo = InMemoryNoteRepository()
+        val viewModel = NoteEditorViewModel(0L, repo)
+        advanceUntilIdle()
+
+        // Empty note should not be saved.
+        viewModel.onTitleChange("   ")
+        advanceTimeBy(500L)
+        advanceUntilIdle()
+        assertEquals(0, repo.count())
+
+        // Non-empty note should be auto-saved.
+        viewModel.onTitleChange("Shopping")
+        viewModel.onContentChange("Apples")
+        advanceTimeBy(500L)
+        advanceUntilIdle()
+
+        assertEquals(1, repo.count())
+        assertTrue(viewModel.uiState.value.id > 0L)
+        assertTrue(viewModel.uiState.value.createdAt > 0L)
+    }
+
+    @Test
+    fun checklistOperations_addToggleEditRemove() = runTest {
+        val repo = InMemoryNoteRepository()
+        val viewModel = NoteEditorViewModel(0L, repo)
+        advanceUntilIdle()
+
+        viewModel.onToggleChecklistMode()
+        assertTrue(viewModel.uiState.value.isChecklist)
+        assertEquals(1, viewModel.uiState.value.checklistItems.size)
+
+        val firstId = viewModel.uiState.value.checklistItems.first().id
+        viewModel.onChecklistItemTextChange(firstId, "Milk")
+        viewModel.onChecklistItemToggle(firstId)
+        assertTrue(viewModel.uiState.value.checklistItems.first().isChecked)
+
+        viewModel.onAddChecklistItem()
+        assertEquals(2, viewModel.uiState.value.checklistItems.size)
+
+        viewModel.onRemoveChecklistItem(firstId)
+        assertEquals(1, viewModel.uiState.value.checklistItems.size)
+        assertFalse(viewModel.uiState.value.checklistItems.first().isChecked)
+    }
+
+    private class InMemoryNoteRepository : NoteRepository {
+        private val notes = MutableStateFlow<List<Note>>(emptyList())
+        private var nextId = 1L
+
+        fun count(): Int = notes.value.size
+
+        override fun observeAllNotes(): Flow<List<Note>> = notes
+
+        override suspend fun getNoteById(id: Long): Note? = notes.value.find { it.id == id }
+
+        override suspend fun saveNote(note: Note): Long {
+            val id = if (note.id == 0L) nextId++ else note.id
+            val existing = getNoteById(id)
+            val saved = note.copy(
+                id = id,
+                createdAt = existing?.createdAt ?: 1_000L,
+                updatedAt = 2_000L
+            )
+            notes.value = notes.value.filterNot { it.id == id } + saved
+            return id
+        }
+
+        override suspend fun deleteNote(id: Long) {
+            notes.value = notes.value.filterNot { it.id == id }
+        }
+    }
+}
+
