@@ -47,14 +47,14 @@ class NoteEditorViewModelTest {
 
         // Empty note should not be saved.
         viewModel.onTitleChange("   ")
-        advanceTimeBy(500L)
+        advanceTimeBy(1_300L)
         advanceUntilIdle()
         assertEquals(0, repo.count())
 
         // Non-empty note should be auto-saved.
         viewModel.onTitleChange("Shopping")
         viewModel.onContentChange("Apples")
-        advanceTimeBy(500L)
+        advanceTimeBy(1_300L)
         advanceUntilIdle()
 
         assertEquals(1, repo.count())

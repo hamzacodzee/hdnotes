@@ -104,7 +104,7 @@ private fun NoteWidgetContent(
     val configIntent = Intent(context, NoteWidgetConfigActivity::class.java).apply {
         putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         data = Uri.parse("hdnotes://widget-config/$appWidgetId")
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
     }
 
     if (mappedNoteId == null || mappedNoteId <= 0L || note == null) {

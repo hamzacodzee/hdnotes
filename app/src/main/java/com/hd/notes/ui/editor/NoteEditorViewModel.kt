@@ -222,7 +222,7 @@ class NoteEditorViewModel(
             return
         }
 
-        val savedId = withContext(NonCancellable) {
+        val savedId = withContext(Dispatchers.IO + NonCancellable) {
             val id = noteRepository.saveNote(candidate)
             val savedNote = noteRepository.getNoteById(id)
             if (savedNote != null) {
@@ -258,7 +258,7 @@ class NoteEditorViewModel(
     }
 
     companion object {
-        private const val AUTO_SAVE_DELAY_MS = 400L
+        private const val AUTO_SAVE_DELAY_MS = 1_200L
     }
 }
 

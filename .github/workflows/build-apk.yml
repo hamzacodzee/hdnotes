@@ -37,12 +37,13 @@ jobs:
           else
             gradle testDebugUnitTest assembleDebug
           fi
+          cp app/build/outputs/apk/debug/app-debug.apk HD-Notes.apk
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hdnotes-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: HD-Notes-apk
+          path: HD-Notes.apk
           if-no-files-found: error
 
       - name: Publish Direct Download Release
@@ -51,6 +52,6 @@ jobs:
         with:
           tag_name: latest
           name: Latest Debug Build
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: HD-Notes.apk
           prerelease: false
           make_latest: true

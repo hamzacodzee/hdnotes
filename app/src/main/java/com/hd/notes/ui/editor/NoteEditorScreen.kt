@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -61,7 +62,6 @@ import com.hd.notes.ui.theme.MutedBlueAccent
 import com.hd.notes.ui.theme.PrimaryText
 import com.hd.notes.ui.theme.SecondaryText
 import com.hd.notes.ui.theme.SurfaceDark
-import com.hd.notes.util.DateTimeFormatterUtil
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -193,14 +193,6 @@ fun NoteEditorScreen(
                 }
             )
 
-            if (uiState.createdAt > 0L || uiState.updatedAt > 0L) {
-                Spacer(modifier = Modifier.height(10.dp))
-                TimestampMetadata(
-                    createdAt = uiState.createdAt,
-                    updatedAt = uiState.updatedAt
-                )
-            }
-
             Spacer(modifier = Modifier.height(14.dp))
             HorizontalDivider(color = DividerDark, thickness = 1.dp)
             Spacer(modifier = Modifier.height(14.dp))
@@ -221,7 +213,7 @@ fun NoteEditorScreen(
                     cursorBrush = SolidColor(MutedBlueAccent),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f, fill = false),
+                        .defaultMinSize(minHeight = 320.dp),
                     decorationBox = { innerTextField ->
                         if (uiState.content.isEmpty()) {
                             Text(
@@ -263,29 +255,6 @@ fun NoteEditorScreen(
                 }
             }
         )
-    }
-}
-
-@Composable
-private fun TimestampMetadata(
-    createdAt: Long,
-    updatedAt: Long
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (updatedAt > 0L) {
-            Text(
-                text = "Updated ${DateTimeFormatterUtil.formatDateTime(updatedAt)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = SecondaryText
-            )
-        }
-        if (createdAt > 0L) {
-            Text(
-                text = "Created ${DateTimeFormatterUtil.formatDateTime(createdAt)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = SecondaryText.copy(alpha = 0.75f)
-            )
-        }
     }
 }
 
