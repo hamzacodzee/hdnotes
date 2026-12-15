@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">hdnotes</string>
+    <string name="app_name">HD Notes</string>
+    <string name="widget_description">Display an individual note or interactive checklist on your home screen.</string>
 </resources>
-

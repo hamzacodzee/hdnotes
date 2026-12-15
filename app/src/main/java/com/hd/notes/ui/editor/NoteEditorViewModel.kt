@@ -81,6 +81,27 @@ class NoteEditorViewModel(
         }
     }
 
+    fun refreshFromRepository() {
+        val currentId = _uiState.value.id.takeIf { it > 0L } ?: noteId
+        if (currentId <= 0L) return
+
+        autoSaveJob?.cancel()
+        viewModelScope.launch {
+            val refreshed = noteRepository.getNoteById(currentId) ?: return@launch
+            lastSavedSnapshot = refreshed
+            _uiState.value = NoteEditorUiState(
+                id = refreshed.id,
+                title = refreshed.title,
+                content = refreshed.content,
+                isChecklist = refreshed.isChecklist,
+                checklistItems = refreshed.checklistItems,
+                createdAt = refreshed.createdAt,
+                updatedAt = refreshed.updatedAt,
+                isLoaded = true
+            )
+        }
+    }
+
     fun onTitleChange(newTitle: String) {
         _uiState.update { it.copy(title = newTitle) }
         scheduleAutoSave()
@@ -119,11 +140,13 @@ class NoteEditorViewModel(
         scheduleAutoSave()
     }
 
-    fun onAddChecklistItem() {
+    fun onAddChecklistItem(): String {
+        val newItem = ChecklistItem()
         _uiState.update { state ->
-            state.copy(checklistItems = state.checklistItems + ChecklistItem())
+            state.copy(checklistItems = state.checklistItems + newItem)
         }
         scheduleAutoSave()
+        return newItem.id
     }
 
     fun onChecklistItemTextChange(itemId: String, newText: String) {

@@ -1,6 +1,11 @@
 package com.hd.notes.ui.editor
 
+import com.hd.notes.domain.model.BackupPayload
 import com.hd.notes.domain.model.Note
+import com.hd.notes.domain.model.NoteVersion
+import com.hd.notes.domain.model.RestoreMode
+import com.hd.notes.domain.model.RestorePreview
+import com.hd.notes.domain.model.RestoreResult
 import com.hd.notes.domain.repository.NoteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -105,6 +110,21 @@ class NoteEditorViewModelTest {
         override suspend fun deleteNote(id: Long) {
             notes.value = notes.value.filterNot { it.id == id }
         }
+
+        override fun observeVersionsForNote(noteId: Long): Flow<List<NoteVersion>> =
+            MutableStateFlow(emptyList())
+
+        override suspend fun getVersionById(versionId: Long): NoteVersion? = null
+
+        override suspend fun restoreVersion(noteId: Long, versionId: Long): Boolean = false
+
+        override suspend fun exportBackup(): BackupPayload = BackupPayload(1, 0L, emptyList())
+
+        override suspend fun previewRestore(payload: BackupPayload): RestorePreview =
+            RestorePreview(payload, 0, 0, 0, 0)
+
+        override suspend fun restoreBackup(payload: BackupPayload, mode: RestoreMode): RestoreResult =
+            RestoreResult(0, 0)
     }
 }
 

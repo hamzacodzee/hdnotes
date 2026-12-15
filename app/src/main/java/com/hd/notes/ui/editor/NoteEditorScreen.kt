@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -44,6 +45,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
@@ -66,7 +69,8 @@ import com.hd.notes.util.DateTimeFormatterUtil
 @Composable
 fun NoteEditorScreen(
     viewModel: NoteEditorViewModel,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onOpenVersionHistory: (Long) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -130,6 +134,21 @@ fun NoteEditorScreen(
                             },
                             tint = MutedBlueAccent
                         )
+                    }
+
+                    if (uiState.id > 0L) {
+                        IconButton(
+                            onClick = {
+                                viewModel.flushSave()
+                                onOpenVersionHistory(uiState.id)
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.History,
+                                contentDescription = "Version history",
+                                tint = SecondaryText
+                            )
+                        }
                     }
 
                     if (uiState.id > 0L || uiState.toNote().hasContent()) {
@@ -276,8 +295,10 @@ private fun ChecklistEditor(
     onItemToggle: (String) -> Unit,
     onItemTextChange: (String, String) -> Unit,
     onRemoveItem: (String) -> Unit,
-    onAddItem: () -> Unit
+    onAddItem: () -> String
 ) {
+    var pendingFocusItemId by remember { mutableStateOf<String?>(null) }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -285,6 +306,8 @@ private fun ChecklistEditor(
         items.forEach { item ->
             ChecklistItemRow(
                 item = item,
+                shouldRequestFocus = item.id == pendingFocusItemId,
+                onFocusRequested = { pendingFocusItemId = null },
                 onToggle = { onItemToggle(item.id) },
                 onTextChange = { onItemTextChange(item.id, it) },
                 onRemove = { onRemoveItem(item.id) }
@@ -292,7 +315,9 @@ private fun ChecklistEditor(
         }
 
         TextButton(
-            onClick = onAddItem,
+            onClick = {
+                pendingFocusItemId = onAddItem()
+            },
             modifier = Modifier.padding(top = 6.dp)
         ) {
             Icon(
@@ -314,10 +339,21 @@ private fun ChecklistEditor(
 @Composable
 private fun ChecklistItemRow(
     item: ChecklistItem,
+    shouldRequestFocus: Boolean,
+    onFocusRequested: () -> Unit,
     onToggle: () -> Unit,
     onTextChange: (String) -> Unit,
     onRemove: () -> Unit
 ) {
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(shouldRequestFocus) {
+        if (shouldRequestFocus) {
+            focusRequester.requestFocus()
+            onFocusRequested()
+        }
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -344,6 +380,7 @@ private fun ChecklistItemRow(
             cursorBrush = SolidColor(MutedBlueAccent),
             modifier = Modifier
                 .weight(1f)
+                .focusRequester(focusRequester)
                 .padding(vertical = 8.dp),
             decorationBox = { innerTextField ->
                 if (item.text.isEmpty()) {
