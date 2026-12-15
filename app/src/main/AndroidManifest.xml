@@ -46,16 +46,45 @@
                 android:resource="@xml/note_widget_info" />
         </receiver>
 
-        <receiver
-            android:name=".widget.NativeTestWidgetProvider"
-            android:exported="true"
-            android:label="HD Notes (Test B)">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/native_test_widget_info" />
+        <receiver android:name=".widget.TestWidget01Provider" android:exported="true" android:label="T01: 4x2 Native">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_01" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget02Provider" android:exported="true" android:label="T02: 4x1 Native">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_02" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget03Provider" android:exported="true" android:label="T03: 3x2 Native">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_03" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget04Provider" android:exported="true" android:label="T04: 2x2 Fixed">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_04" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget05Provider" android:exported="true" android:label="T05: 4x2 Fixed">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_05" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget06Provider" android:exported="true" android:label="T06: 2x2 + Preview">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_06" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget07Provider" android:exported="true" android:label="T07: 4x2 + Preview">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_07" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget08Provider" android:exported="true" android:label="T08: 2x2 + ConfigOpt">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_08" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget09Provider" android:exported="true" android:label="T09: 2x2 + Bounds">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_09" />
+        </receiver>
+        <receiver android:name=".widget.TestWidget10GlanceReceiver" android:exported="true" android:label="T10: 4x2 Glance">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_10" />
         </receiver>
 
     </application>

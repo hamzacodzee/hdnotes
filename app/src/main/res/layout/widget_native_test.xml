@@ -10,19 +10,19 @@
         android:id="@+id/widget_test_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="HD Notes (Test B)"
+        android:text="HD Notes Test"
         android:textColor="#F5F5F7"
-        android:textSize="15sp"
+        android:textSize="14sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_test_body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="Native 2x2 RemoteViews widget"
+        android:layout_marginTop="4dp"
+        android:text="Stack compatibility test"
         android:textColor="#9E9EA7"
-        android:textSize="13sp" />
+        android:textSize="12sp" />
 
 </LinearLayout>
 
