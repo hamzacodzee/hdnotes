@@ -106,7 +106,7 @@ private fun NoteWidgetContent(
                 style = TextStyle(
                     color = ColorProvider(WidgetPrimaryText),
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
             )
             Spacer(modifier = GlanceModifier.height(4.dp))
@@ -150,7 +150,7 @@ private fun NoteWidgetContent(
                         if (note.title.isBlank()) WidgetSecondaryText else WidgetPrimaryText
                     ),
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 ),
                 maxLines = 1,
                 modifier = GlanceModifier
