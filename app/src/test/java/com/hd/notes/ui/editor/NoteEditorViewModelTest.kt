@@ -85,6 +85,24 @@ class NoteEditorViewModelTest {
         assertFalse(viewModel.uiState.value.checklistItems.first().isChecked)
     }
 
+    @Test
+    fun multipleConcurrentFlushSaves_doNotCreateDuplicateNotes() = runTest {
+        val repo = InMemoryNoteRepository()
+        val viewModel = NoteEditorViewModel(0L, repo, testDispatcher)
+        advanceUntilIdle()
+
+        viewModel.onTitleChange("Unique Note")
+        viewModel.onContentChange("Body")
+
+        // Simulate Back + onDispose + onCleared firing back-to-back.
+        viewModel.flushSave()
+        viewModel.flushSave()
+        viewModel.flushSave()
+        advanceUntilIdle()
+
+        assertEquals(1, repo.count())
+    }
+
     private class InMemoryNoteRepository : NoteRepository {
         private val notes = MutableStateFlow<List<Note>>(emptyList())
         private var nextId = 1L

@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 data class NoteEditorUiState(
@@ -55,6 +57,7 @@ class NoteEditorViewModel(
 
     private var autoSaveJob: Job? = null
     private var lastSavedSnapshot: Note? = null
+    private val saveMutex = Mutex()
 
     init {
         loadNote()
@@ -199,7 +202,7 @@ class NoteEditorViewModel(
         if (!state.isLoaded || state.isDeleted) return
 
         CoroutineScope(ioDispatcher).launch {
-            persistNote(state)
+            persistLatestNote()
         }
     }
 
@@ -207,40 +210,43 @@ class NoteEditorViewModel(
         autoSaveJob?.cancel()
         autoSaveJob = viewModelScope.launch {
             delay(AUTO_SAVE_DELAY_MS)
-            persistNote(_uiState.value)
+            persistLatestNote()
         }
     }
 
-    private suspend fun persistNote(state: NoteEditorUiState) {
-        if (!state.isLoaded || state.isDeleted) return
+    private suspend fun persistLatestNote() {
+        saveMutex.withLock {
+            val state = _uiState.value
+            if (!state.isLoaded || state.isDeleted) return
 
-        val candidate = state.toNote()
-        if (candidate.id == 0L && !candidate.hasContent()) {
-            return
-        }
-
-        val snapshot = lastSavedSnapshot
-        if (snapshot != null && candidate.id > 0L && candidate.hasSameContentAs(snapshot)) {
-            return
-        }
-
-        val savedId = withContext(ioDispatcher + NonCancellable) {
-            val id = noteRepository.saveNote(candidate)
-            val savedNote = noteRepository.getNoteById(id)
-            if (savedNote != null) {
-                lastSavedSnapshot = savedNote
-                _uiState.update { current ->
-                    current.copy(
-                        id = savedNote.id,
-                        createdAt = savedNote.createdAt,
-                        updatedAt = savedNote.updatedAt
-                    )
-                }
+            val candidate = state.toNote()
+            if (candidate.id == 0L && !candidate.hasContent()) {
+                return
             }
-            id
-        }
-        if (state.id == 0L && savedId > 0L) {
-            _uiState.update { it.copy(id = savedId) }
+
+            val snapshot = lastSavedSnapshot
+            if (snapshot != null && candidate.id > 0L && candidate.hasSameContentAs(snapshot)) {
+                return
+            }
+
+            val savedId = withContext(ioDispatcher + NonCancellable) {
+                val id = noteRepository.saveNote(candidate)
+                val savedNote = noteRepository.getNoteById(id)
+                if (savedNote != null) {
+                    lastSavedSnapshot = savedNote
+                    _uiState.update { current ->
+                        current.copy(
+                            id = savedNote.id,
+                            createdAt = savedNote.createdAt,
+                            updatedAt = savedNote.updatedAt
+                        )
+                    }
+                }
+                id
+            }
+            if (state.id == 0L && savedId > 0L) {
+                _uiState.update { it.copy(id = savedId) }
+            }
         }
     }
 
