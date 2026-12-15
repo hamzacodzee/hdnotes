@@ -104,7 +104,7 @@ class NoteWidgetConfigActivity : ComponentActivity() {
         setResult(RESULT_OK, resultValue)
         lifecycleScope.launch {
             runCatching {
-                WidgetRefreshManager.refreshWidgetById(appContext, appWidgetId)
+                WidgetRefreshManager.assignNoteAndRefreshWidget(appContext, appWidgetId, noteId)
             }
             finish()
         }

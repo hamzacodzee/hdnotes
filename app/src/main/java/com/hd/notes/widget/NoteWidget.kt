@@ -5,9 +5,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.action.ActionParameters
@@ -26,6 +30,7 @@ import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -36,6 +41,8 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
+import androidx.glance.state.GlanceStateDefinition
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextDecoration
@@ -44,6 +51,7 @@ import androidx.glance.unit.ColorProvider
 import com.hd.notes.HdNotesApplication
 import com.hd.notes.MainActivity
 import com.hd.notes.domain.model.Note
+import kotlinx.coroutines.flow.first
 
 private val WidgetBackground = Color(0xFF141418)
 private val WidgetHeaderSurface = Color(0xFF1E1E24)
@@ -53,20 +61,36 @@ private val WidgetAccent = Color(0xFF5B9BD5)
 
 class NoteWidget : GlanceAppWidget() {
 
+    override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        val noteId = WidgetNoteMappingStore.getNoteId(context, appWidgetId)
-        val app = context.applicationContext as HdNotesApplication
-        val note = if (noteId != null) app.noteRepository.getNoteById(noteId) else null
+        val appContext = context.applicationContext
+        val appWidgetId = GlanceAppWidgetManager(appContext).getAppWidgetId(id)
+        val app = appContext as HdNotesApplication
+        val initialNotes = app.noteRepository.observeAllNotes().first()
 
         provideContent {
+            val prefs = currentState<Preferences>()
+            val allNotes by app.noteRepository.observeAllNotes()
+                .collectAsState(initial = initialNotes)
+            val noteId = prefs[NOTE_ID_KEY] ?: WidgetNoteMappingStore.getNoteId(appContext, appWidgetId)
+            val note = if (noteId != null && noteId > 0L) {
+                allNotes.firstOrNull { it.id == noteId }
+            } else {
+                null
+            }
+
             NoteWidgetContent(
-                context = context,
+                context = appContext,
                 appWidgetId = appWidgetId,
                 mappedNoteId = noteId,
                 note = note
             )
         }
+    }
+
+    companion object {
+        val NOTE_ID_KEY = longPreferencesKey("mapped_note_id")
     }
 }
 
@@ -83,9 +107,9 @@ private fun NoteWidgetContent(
         flags = Intent.FLAG_ACTIVITY_NEW_TASK
     }
 
-    if (mappedNoteId == null || note == null) {
-        val title = if (mappedNoteId == null) "Select a note" else "Note deleted"
-        val subtitle = if (mappedNoteId == null) {
+    if (mappedNoteId == null || mappedNoteId <= 0L || note == null) {
+        val title = if (mappedNoteId == null || mappedNoteId <= 0L) "Select a note" else "Note deleted"
+        val subtitle = if (mappedNoteId == null || mappedNoteId <= 0L) {
             "Tap to choose a note for this widget"
         } else {
             "This note was removed. Tap to choose another note."
@@ -283,4 +307,3 @@ class NoteWidgetReceiver : GlanceAppWidgetReceiver() {
         }
     }
 }
-
