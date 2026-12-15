@@ -8,6 +8,7 @@ data class BackupNoteVersion(
     val content: String,
     val isChecklist: Boolean,
     val checklistItems: List<ChecklistItem>,
+    val colorKey: String = NoteColor.DEFAULT.key,
     val noteCreatedAt: Long,
     val noteUpdatedAt: Long,
     val savedAt: Long
@@ -18,6 +19,7 @@ data class BackupNote(
     val content: String,
     val isChecklist: Boolean,
     val checklistItems: List<ChecklistItem>,
+    val colorKey: String = NoteColor.DEFAULT.key,
     val createdAt: Long,
     val updatedAt: Long,
     val versions: List<BackupNoteVersion>

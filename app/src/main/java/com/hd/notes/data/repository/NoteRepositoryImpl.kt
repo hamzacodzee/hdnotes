@@ -11,6 +11,7 @@ import com.hd.notes.domain.model.BackupNote
 import com.hd.notes.domain.model.BackupNoteVersion
 import com.hd.notes.domain.model.BackupPayload
 import com.hd.notes.domain.model.Note
+import com.hd.notes.domain.model.NoteColor
 import com.hd.notes.domain.model.NoteVersion
 import com.hd.notes.domain.model.RestoreMode
 import com.hd.notes.domain.model.RestorePreview
@@ -118,6 +119,7 @@ class NoteRepositoryImpl(
             content = versionDomain.content,
             isChecklist = versionDomain.isChecklist,
             checklistItems = versionDomain.checklistItems,
+            colorKey = versionDomain.colorKey,
             createdAt = existingDomain.createdAt,
             updatedAt = now
         ).toEntity()
@@ -125,7 +127,8 @@ class NoteRepositoryImpl(
         val contentDiffers = existingDomain.title != versionDomain.title ||
             existingDomain.content != versionDomain.content ||
             existingDomain.isChecklist != versionDomain.isChecklist ||
-            existingDomain.checklistItems != versionDomain.checklistItems
+            existingDomain.checklistItems != versionDomain.checklistItems ||
+            existingDomain.colorKey != versionDomain.colorKey
 
         runInTransaction {
             if (contentDiffers) {
@@ -151,6 +154,7 @@ class NoteRepositoryImpl(
                         content = domainVersion.content,
                         isChecklist = domainVersion.isChecklist,
                         checklistItems = domainVersion.checklistItems,
+                        colorKey = domainVersion.colorKey,
                         noteCreatedAt = domainVersion.noteCreatedAt,
                         noteUpdatedAt = domainVersion.noteUpdatedAt,
                         savedAt = domainVersion.savedAt
@@ -161,6 +165,7 @@ class NoteRepositoryImpl(
                 content = domainNote.content,
                 isChecklist = domainNote.isChecklist,
                 checklistItems = domainNote.checklistItems,
+                colorKey = domainNote.colorKey,
                 createdAt = domainNote.createdAt,
                 updatedAt = domainNote.updatedAt,
                 versions = versions
@@ -217,6 +222,7 @@ class NoteRepositoryImpl(
                         content = crypto.encrypt(backupNote.content),
                         isChecklist = backupNote.isChecklist,
                         checklistJson = crypto.encrypt(ChecklistSerializer.toJson(backupNote.checklistItems)),
+                        colorKey = NoteColor.fromKey(backupNote.colorKey).key,
                         createdAt = createdAt,
                         updatedAt = updatedAt
                     )
@@ -232,6 +238,7 @@ class NoteRepositoryImpl(
                             content = crypto.encrypt(version.content),
                             isChecklist = version.isChecklist,
                             checklistJson = crypto.encrypt(ChecklistSerializer.toJson(version.checklistItems)),
+                            colorKey = NoteColor.fromKey(version.colorKey).key,
                             noteCreatedAt = version.noteCreatedAt,
                             noteUpdatedAt = version.noteUpdatedAt,
                             savedAt = version.savedAt
@@ -312,6 +319,7 @@ class NoteRepositoryImpl(
             content = crypto.encrypt(content),
             isChecklist = isChecklist,
             checklistJson = crypto.encrypt(ChecklistSerializer.toJson(checklistItems)),
+            colorKey = NoteColor.fromKey(colorKey).key,
             noteCreatedAt = createdAt,
             noteUpdatedAt = updatedAt,
             savedAt = savedAt
@@ -325,6 +333,7 @@ class NoteRepositoryImpl(
             content = crypto.decrypt(content),
             isChecklist = isChecklist,
             checklistItems = ChecklistSerializer.fromJson(crypto.decrypt(checklistJson)),
+            colorKey = NoteColor.fromKey(colorKey).key,
             createdAt = createdAt,
             updatedAt = updatedAt
         )
@@ -337,6 +346,7 @@ class NoteRepositoryImpl(
             content = crypto.encrypt(content),
             isChecklist = isChecklist,
             checklistJson = crypto.encrypt(ChecklistSerializer.toJson(checklistItems)),
+            colorKey = NoteColor.fromKey(colorKey).key,
             createdAt = createdAt,
             updatedAt = updatedAt
         )
@@ -350,6 +360,7 @@ class NoteRepositoryImpl(
             content = crypto.decrypt(content),
             isChecklist = isChecklist,
             checklistItems = ChecklistSerializer.fromJson(crypto.decrypt(checklistJson)),
+            colorKey = NoteColor.fromKey(colorKey).key,
             noteCreatedAt = noteCreatedAt,
             noteUpdatedAt = noteUpdatedAt,
             savedAt = savedAt

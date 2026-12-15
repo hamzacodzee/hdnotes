@@ -36,12 +36,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.hd.notes.HdNotesApplication
 import com.hd.notes.domain.model.Note
+import com.hd.notes.domain.model.NoteColor
 import com.hd.notes.ui.theme.BackgroundBlack
 import com.hd.notes.ui.theme.DividerDark
 import com.hd.notes.ui.theme.HdNotesTheme
@@ -159,15 +161,16 @@ private fun WidgetConfigScreen(
             ) {
                 items(items = notes, key = { it.id }) { note ->
                     val isSelected = note.id == selectedNoteId
+                    val cardColor = Color(NoteColor.fromKey(note.colorKey).surfaceHex)
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onSelectNote(note) },
-                        color = SurfaceDark,
-                        shape = RoundedCornerShape(12.dp),
+                        color = cardColor,
+                        shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(
-                            width = 1.dp,
-                            color = if (isSelected) MutedBlueAccent else DividerDark
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) MutedBlueAccent else Color.White.copy(alpha = 0.08f)
                         )
                     ) {
                         Row(

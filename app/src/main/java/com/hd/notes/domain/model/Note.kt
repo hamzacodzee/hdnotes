@@ -9,6 +9,7 @@ data class Note(
     val content: String = "",
     val isChecklist: Boolean = false,
     val checklistItems: List<ChecklistItem> = emptyList(),
+    val colorKey: String = NoteColor.DEFAULT.key,
     val createdAt: Long = 0L,
     val updatedAt: Long = 0L
 ) {
@@ -28,7 +29,8 @@ data class Note(
         return title == other.title &&
             content == other.content &&
             isChecklist == other.isChecklist &&
-            checklistItems == other.checklistItems
+            checklistItems == other.checklistItems &&
+            colorKey == other.colorKey
     }
 }
 

@@ -86,6 +86,26 @@ class NoteEditorViewModelTest {
     }
 
     @Test
+    fun checklist_insertAfterAndReorderItems() = runTest {
+        val repo = InMemoryNoteRepository()
+        val viewModel = NoteEditorViewModel(0L, repo, testDispatcher)
+        advanceUntilIdle()
+
+        viewModel.onToggleChecklistMode()
+        val id1 = viewModel.uiState.value.checklistItems.first().id
+        viewModel.onChecklistItemTextChange(id1, "First")
+        val id3 = viewModel.onAddChecklistItem()
+        viewModel.onChecklistItemTextChange(id3, "Third")
+        val id2 = viewModel.onAddChecklistItemAfter(id1)
+        viewModel.onChecklistItemTextChange(id2, "Second")
+
+        assertEquals(listOf("First", "Second", "Third"), viewModel.uiState.value.checklistItems.map { it.text })
+
+        viewModel.onMoveChecklistItem(id3, id1)
+        assertEquals(listOf("Third", "First", "Second"), viewModel.uiState.value.checklistItems.map { it.text })
+    }
+
+    @Test
     fun multipleConcurrentFlushSaves_doNotCreateDuplicateNotes() = runTest {
         val repo = InMemoryNoteRepository()
         val viewModel = NoteEditorViewModel(0L, repo, testDispatcher)

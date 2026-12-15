@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -144,8 +145,8 @@ fun BackupScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = SurfaceDark,
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, DividerDark)
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -155,7 +156,7 @@ fun BackupScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Exports all notes, checklists, timestamps, and up to 3 previous versions per note using Android's file picker.",
+                        text = "Exports all notes, checklists, colors, timestamps, and up to 3 previous versions per note using Android's file picker.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = SecondaryText
                     )
@@ -173,11 +174,14 @@ fun BackupScreen(
                             exportLauncher.launch("hdnotes-backup-$stamp.json")
                         },
                         enabled = !uiState.isBusy,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(46.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MutedBlueAccent,
                             contentColor = BackgroundBlack
                         ),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("Export Backup")
                     }
@@ -187,8 +191,8 @@ fun BackupScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = SurfaceDark,
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, DividerDark)
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -198,7 +202,7 @@ fun BackupScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Select an hdnotes JSON backup file. The file is validated before any changes are made, and you will be asked to confirm.",
+                        text = "Select an HD Notes JSON backup file. The file is validated before any changes are made, and you will be asked to confirm.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = SecondaryText
                     )
@@ -208,11 +212,35 @@ fun BackupScreen(
                             importLauncher.launch(arrayOf("application/json", "*/*"))
                         },
                         enabled = !uiState.isBusy,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(46.dp),
                         border = BorderStroke(1.dp, MutedBlueAccent),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("Choose Backup File", color = MutedBlueAccent)
                     }
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = SurfaceDark,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Privacy & Security",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = PrimaryText
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "All notes and version history are stored offline on this device and encrypted with AES-256-GCM via Android Keystore. HD Notes uses zero network or storage permissions.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = SecondaryText
+                    )
                 }
             }
         }

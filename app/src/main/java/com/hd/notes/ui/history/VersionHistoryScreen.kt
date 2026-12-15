@@ -41,12 +41,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hd.notes.R
+import com.hd.notes.domain.model.NoteColor
 import com.hd.notes.domain.model.NoteVersion
 import com.hd.notes.ui.theme.BackgroundBlack
 import com.hd.notes.ui.theme.DividerDark
@@ -194,12 +196,13 @@ private fun VersionCard(
     val timestamp = DateTimeFormatterUtil.formatDateTime(version.noteUpdatedAt)
     val title = version.title.ifBlank { "Untitled" }
     val preview = buildVersionPreview(version)
+    val cardColor = Color(NoteColor.fromKey(version.colorKey).surfaceHex)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = SurfaceDark,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, DividerDark)
+        color = cardColor,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(

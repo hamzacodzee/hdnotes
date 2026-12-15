@@ -10,6 +10,7 @@ data class NoteVersion(
     val content: String,
     val isChecklist: Boolean,
     val checklistItems: List<ChecklistItem>,
+    val colorKey: String = NoteColor.DEFAULT.key,
     val noteCreatedAt: Long,
     val noteUpdatedAt: Long,
     val savedAt: Long

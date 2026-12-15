@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.hd.notes.domain.model.ChecklistItem
 import com.hd.notes.domain.model.Note
+import com.hd.notes.domain.model.NoteColor
 import com.hd.notes.domain.repository.NoteRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -27,6 +28,7 @@ data class NoteEditorUiState(
     val content: String = "",
     val isChecklist: Boolean = false,
     val checklistItems: List<ChecklistItem> = emptyList(),
+    val colorKey: String = NoteColor.DEFAULT.key,
     val createdAt: Long = 0L,
     val updatedAt: Long = 0L,
     val isLoaded: Boolean = false,
@@ -38,6 +40,7 @@ data class NoteEditorUiState(
         content = content,
         isChecklist = isChecklist,
         checklistItems = checklistItems,
+        colorKey = colorKey,
         createdAt = createdAt,
         updatedAt = updatedAt
     )
@@ -75,6 +78,7 @@ class NoteEditorViewModel(
                         content = existing.content,
                         isChecklist = existing.isChecklist,
                         checklistItems = existing.checklistItems,
+                        colorKey = existing.colorKey,
                         createdAt = existing.createdAt,
                         updatedAt = existing.updatedAt,
                         isLoaded = true
@@ -100,6 +104,7 @@ class NoteEditorViewModel(
                 content = refreshed.content,
                 isChecklist = refreshed.isChecklist,
                 checklistItems = refreshed.checklistItems,
+                colorKey = refreshed.colorKey,
                 createdAt = refreshed.createdAt,
                 updatedAt = refreshed.updatedAt,
                 isLoaded = true
@@ -114,6 +119,11 @@ class NoteEditorViewModel(
 
     fun onContentChange(newContent: String) {
         _uiState.update { it.copy(content = newContent) }
+        scheduleAutoSave()
+    }
+
+    fun onColorChange(color: NoteColor) {
+        _uiState.update { it.copy(colorKey = color.key) }
         scheduleAutoSave()
     }
 
@@ -154,6 +164,21 @@ class NoteEditorViewModel(
         return newItem.id
     }
 
+    fun onAddChecklistItemAfter(afterItemId: String): String {
+        val newItem = ChecklistItem()
+        _uiState.update { state ->
+            val index = state.checklistItems.indexOfFirst { it.id == afterItemId }
+            val updated = if (index >= 0) {
+                state.checklistItems.toMutableList().apply { add(index + 1, newItem) }
+            } else {
+                state.checklistItems + newItem
+            }
+            state.copy(checklistItems = updated)
+        }
+        scheduleAutoSave()
+        return newItem.id
+    }
+
     fun onChecklistItemTextChange(itemId: String, newText: String) {
         _uiState.update { state ->
             state.copy(
@@ -181,6 +206,20 @@ class NoteEditorViewModel(
             state.copy(
                 checklistItems = state.checklistItems.filterNot { it.id == itemId }
             )
+        }
+        scheduleAutoSave()
+    }
+
+    fun onMoveChecklistItem(fromId: String, toId: String) {
+        if (fromId == toId) return
+        _uiState.update { state ->
+            val mutable = state.checklistItems.toMutableList()
+            val fromIndex = mutable.indexOfFirst { it.id == fromId }
+            val toIndex = mutable.indexOfFirst { it.id == toId }
+            if (fromIndex < 0 || toIndex < 0) return@update state
+            val moved = mutable.removeAt(fromIndex)
+            mutable.add(toIndex, moved)
+            state.copy(checklistItems = mutable)
         }
         scheduleAutoSave()
     }

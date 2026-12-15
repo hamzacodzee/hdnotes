@@ -34,57 +34,45 @@
             </intent-filter>
         </activity>
 
-        <receiver
-            android:name=".widget.NoteWidgetReceiver"
-            android:exported="true"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/note_widget_info" />
-        </receiver>
-
-        <receiver android:name=".widget.TestWidget01Provider" android:exported="true" android:label="T01: 4x2 Native">
+        <receiver android:name=".widget.NoteWidgetReceiver" android:exported="true" android:label="HD Notes 1">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_01" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget02Provider" android:exported="true" android:label="T02: 4x1 Native">
+        <receiver android:name=".widget.NoteWidgetReceiver2" android:exported="true" android:label="HD Notes 2">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_02" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget03Provider" android:exported="true" android:label="T03: 3x2 Native">
+        <receiver android:name=".widget.NoteWidgetReceiver3" android:exported="true" android:label="HD Notes 3">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_03" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget04Provider" android:exported="true" android:label="T04: 2x2 Fixed">
+        <receiver android:name=".widget.NoteWidgetReceiver4" android:exported="true" android:label="HD Notes 4">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_04" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget05Provider" android:exported="true" android:label="T05: 4x2 Fixed">
+        <receiver android:name=".widget.NoteWidgetReceiver5" android:exported="true" android:label="HD Notes 5">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_05" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget06Provider" android:exported="true" android:label="T06: 2x2 + Preview">
+        <receiver android:name=".widget.NoteWidgetReceiver6" android:exported="true" android:label="HD Notes 6">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_06" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget07Provider" android:exported="true" android:label="T07: 4x2 + Preview">
+        <receiver android:name=".widget.NoteWidgetReceiver7" android:exported="true" android:label="HD Notes 7">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_07" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget08Provider" android:exported="true" android:label="T08: 2x2 + ConfigOpt">
+        <receiver android:name=".widget.NoteWidgetReceiver8" android:exported="true" android:label="HD Notes 8">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_08" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget09Provider" android:exported="true" android:label="T09: 2x2 + Bounds">
+        <receiver android:name=".widget.NoteWidgetReceiver9" android:exported="true" android:label="HD Notes 9">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_09" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
-        <receiver android:name=".widget.TestWidget10GlanceReceiver" android:exported="true" android:label="T10: 4x2 Glance">
+        <receiver android:name=".widget.NoteWidgetReceiver10" android:exported="true" android:label="HD Notes 10">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/test_widget_10" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_widget_info" />
         </receiver>
 
     </application>

@@ -14,6 +14,7 @@ data class NoteEntity(
     val content: String,
     val isChecklist: Boolean,
     val checklistJson: String,
+    val colorKey: String = "default",
     val createdAt: Long,
     val updatedAt: Long
 )

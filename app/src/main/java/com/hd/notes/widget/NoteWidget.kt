@@ -51,6 +51,7 @@ import androidx.glance.unit.ColorProvider
 import com.hd.notes.HdNotesApplication
 import com.hd.notes.MainActivity
 import com.hd.notes.domain.model.Note
+import com.hd.notes.domain.model.NoteColor
 import kotlinx.coroutines.flow.first
 
 private val WidgetBackground = Color(0xFF141418)
@@ -152,17 +153,29 @@ private fun NoteWidgetContent(
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
+    val noteColor = NoteColor.fromKey(note.colorKey)
+    val cardBackground = if (noteColor == NoteColor.DEFAULT) {
+        WidgetBackground
+    } else {
+        Color(noteColor.surfaceHex)
+    }
+    val headerBackground = if (noteColor == NoteColor.DEFAULT) {
+        WidgetHeaderSurface
+    } else {
+        Color(noteColor.widgetHeaderHex)
+    }
+
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(ColorProvider(WidgetBackground))
+            .background(ColorProvider(cardBackground))
             .cornerRadius(16.dp)
             .padding(12.dp)
     ) {
         Row(
             modifier = GlanceModifier
                 .fillMaxWidth()
-                .background(ColorProvider(WidgetHeaderSurface))
+                .background(ColorProvider(headerBackground))
                 .cornerRadius(10.dp)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -198,7 +211,9 @@ private fun NoteWidgetContent(
         Spacer(modifier = GlanceModifier.height(8.dp))
 
         if (note.isChecklist) {
-            val items = note.checklistItems.filter { it.text.isNotBlank() }
+            val items = note.checklistItems
+                .filter { it.text.isNotBlank() }
+                .sortedBy { it.isChecked }
             if (items.isEmpty()) {
                 Box(
                     modifier = GlanceModifier
@@ -297,7 +312,7 @@ class ToggleChecklistItemAction : ActionCallback {
     }
 }
 
-class NoteWidgetReceiver : GlanceAppWidgetReceiver() {
+open class NoteWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = NoteWidget()
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -307,3 +322,13 @@ class NoteWidgetReceiver : GlanceAppWidgetReceiver() {
         }
     }
 }
+
+class NoteWidgetReceiver2 : NoteWidgetReceiver()
+class NoteWidgetReceiver3 : NoteWidgetReceiver()
+class NoteWidgetReceiver4 : NoteWidgetReceiver()
+class NoteWidgetReceiver5 : NoteWidgetReceiver()
+class NoteWidgetReceiver6 : NoteWidgetReceiver()
+class NoteWidgetReceiver7 : NoteWidgetReceiver()
+class NoteWidgetReceiver8 : NoteWidgetReceiver()
+class NoteWidgetReceiver9 : NoteWidgetReceiver()
+class NoteWidgetReceiver10 : NoteWidgetReceiver()

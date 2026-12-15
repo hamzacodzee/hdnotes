@@ -1,8 +1,16 @@
 package com.hd.notes.ui.editor
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -14,11 +22,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -37,24 +49,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hd.notes.R
 import com.hd.notes.domain.model.ChecklistItem
+import com.hd.notes.domain.model.NoteColor
 import com.hd.notes.ui.theme.BackgroundBlack
 import com.hd.notes.ui.theme.DangerRed
 import com.hd.notes.ui.theme.DividerDark
@@ -72,7 +95,14 @@ fun NoteEditorScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showColorDialog by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val selectedColor = NoteColor.fromKey(uiState.colorKey)
+    val editorBackground = if (selectedColor == NoteColor.DEFAULT) {
+        BackgroundBlack
+    } else {
+        Color(selectedColor.surfaceHex)
+    }
 
     LaunchedEffect(uiState.isDeleted) {
         if (uiState.isDeleted) {
@@ -99,7 +129,7 @@ fun NoteEditorScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundBlack,
+        containerColor = editorBackground,
         topBar = {
             TopAppBar(
                 title = {},
@@ -118,6 +148,14 @@ fun NoteEditorScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showColorDialog = true }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_palette),
+                            contentDescription = "Note color",
+                            tint = SecondaryText
+                        )
+                    }
+
                     IconButton(onClick = viewModel::onToggleChecklistMode) {
                         Icon(
                             painter = painterResource(
@@ -162,7 +200,7 @@ fun NoteEditorScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BackgroundBlack
+                    containerColor = editorBackground
                 )
             )
         }
@@ -194,8 +232,8 @@ fun NoteEditorScreen(
             )
 
             Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = DividerDark, thickness = 1.dp)
-            Spacer(modifier = Modifier.height(14.dp))
+            HorizontalDivider(color = Color.White.copy(alpha = 0.08f), thickness = 1.dp)
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (uiState.isChecklist) {
                 ChecklistEditor(
@@ -203,7 +241,9 @@ fun NoteEditorScreen(
                     onItemToggle = viewModel::onChecklistItemToggle,
                     onItemTextChange = viewModel::onChecklistItemTextChange,
                     onRemoveItem = viewModel::onRemoveChecklistItem,
-                    onAddItem = viewModel::onAddChecklistItem
+                    onAddItem = viewModel::onAddChecklistItem,
+                    onAddItemAfter = viewModel::onAddChecklistItemAfter,
+                    onMoveItem = viewModel::onMoveChecklistItem
                 )
             } else {
                 BasicTextField(
@@ -229,6 +269,17 @@ fun NoteEditorScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
         }
+    }
+
+    if (showColorDialog) {
+        ColorPaletteDialog(
+            selectedColor = selectedColor,
+            onSelectColor = { color ->
+                viewModel.onColorChange(color)
+                showColorDialog = false
+            },
+            onDismiss = { showColorDialog = false }
+        )
     }
 
     if (showDeleteDialog) {
@@ -258,36 +309,134 @@ fun NoteEditorScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColorPaletteDialog(
+    selectedColor: NoteColor,
+    onSelectColor: (NoteColor) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = SurfaceDark,
+        titleContentColor = PrimaryText,
+        title = { Text("Note Color") },
+        text = {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                NoteColor.entries.forEach { colorOption ->
+                    val isSelected = colorOption == selectedColor
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(Color(colorOption.surfaceHex))
+                            .border(
+                                BorderStroke(
+                                    width = if (isSelected) 2.dp else 1.dp,
+                                    color = if (isSelected) MutedBlueAccent else DividerDark
+                                ),
+                                shape = CircleShape
+                            )
+                            .clickable { onSelectColor(colorOption) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = colorOption.label,
+                                tint = PrimaryText,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = PrimaryText)
+            }
+        }
+    )
+}
+
 @Composable
 private fun ChecklistEditor(
     items: List<ChecklistItem>,
     onItemToggle: (String) -> Unit,
     onItemTextChange: (String, String) -> Unit,
     onRemoveItem: (String) -> Unit,
-    onAddItem: () -> String
+    onAddItem: () -> String,
+    onAddItemAfter: (String) -> String,
+    onMoveItem: (String, String) -> Unit
 ) {
     var pendingFocusItemId by remember { mutableStateOf<String?>(null) }
+    var isCheckedExpanded by remember { mutableStateOf(false) }
+
+    val uncheckedItems = remember(items) { items.filter { !it.isChecked } }
+    val checkedItems = remember(items) { items.filter { it.isChecked } }
+
+    var draggedItemId by remember { mutableStateOf<String?>(null) }
+    var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    val itemHeights = remember { mutableStateMapOf<String, Int>() }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        items.forEach { item ->
+        uncheckedItems.forEachIndexed { index, item ->
+            val isDragging = draggedItemId == item.id
             ChecklistItemRow(
                 item = item,
                 shouldRequestFocus = item.id == pendingFocusItemId,
                 onFocusRequested = { pendingFocusItemId = null },
+                showDragHandle = uncheckedItems.size > 1,
+                dragTranslationY = if (isDragging) dragOffsetY else 0f,
+                isDragging = isDragging,
+                onMeasuredHeight = { height -> itemHeights[item.id] = height },
+                onDragStart = {
+                    draggedItemId = item.id
+                    dragOffsetY = 0f
+                },
+                onDragDelta = { deltaY ->
+                    dragOffsetY += deltaY
+                    val currentIndex = uncheckedItems.indexOfFirst { it.id == item.id }
+                    if (currentIndex >= 0) {
+                        val currentHeight = (itemHeights[item.id] ?: 120).toFloat()
+                        if (dragOffsetY > currentHeight * 0.6f && currentIndex < uncheckedItems.lastIndex) {
+                            val target = uncheckedItems[currentIndex + 1]
+                            onMoveItem(item.id, target.id)
+                            dragOffsetY -= (itemHeights[target.id] ?: currentHeight.toInt()).toFloat()
+                        } else if (dragOffsetY < -currentHeight * 0.6f && currentIndex > 0) {
+                            val target = uncheckedItems[currentIndex - 1]
+                            onMoveItem(item.id, target.id)
+                            dragOffsetY += (itemHeights[target.id] ?: currentHeight.toInt()).toFloat()
+                        }
+                    }
+                },
+                onDragEnd = {
+                    draggedItemId = null
+                    dragOffsetY = 0f
+                },
                 onToggle = { onItemToggle(item.id) },
                 onTextChange = { onItemTextChange(item.id, it) },
+                onEnterPressed = { pendingFocusItemId = onAddItemAfter(item.id) },
                 onRemove = { onRemoveItem(item.id) }
             )
         }
 
-        TextButton(
-            onClick = {
-                pendingFocusItemId = onAddItem()
-            },
-            modifier = Modifier.padding(top = 6.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    pendingFocusItemId = onAddItem()
+                }
+                .padding(vertical = 10.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
@@ -295,12 +444,65 @@ private fun ChecklistEditor(
                 tint = MutedBlueAccent,
                 modifier = Modifier.size(18.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Add item",
                 color = MutedBlueAccent,
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
+
+        if (checkedItems.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            HorizontalDivider(color = DividerDark, thickness = 1.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { isCheckedExpanded = !isCheckedExpanded }
+                    .padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = if (isCheckedExpanded) "Collapse checked items" else "Expand checked items",
+                    tint = SecondaryText,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .rotate(if (isCheckedExpanded) 90f else 0f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                val label = if (checkedItems.size == 1) {
+                    "1 Checked Item"
+                } else {
+                    "${checkedItems.size} Checked Items"
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SecondaryText
+                )
+            }
+
+            if (isCheckedExpanded) {
+                checkedItems.forEach { item ->
+                    ChecklistItemRow(
+                        item = item,
+                        shouldRequestFocus = false,
+                        onFocusRequested = {},
+                        showDragHandle = false,
+                        dragTranslationY = 0f,
+                        isDragging = false,
+                        onMeasuredHeight = {},
+                        onDragStart = {},
+                        onDragDelta = {},
+                        onDragEnd = {},
+                        onToggle = { onItemToggle(item.id) },
+                        onTextChange = { onItemTextChange(item.id, it) },
+                        onEnterPressed = { pendingFocusItemId = onAddItemAfter(item.id) },
+                        onRemove = { onRemoveItem(item.id) }
+                    )
+                }
+            }
         }
     }
 }
@@ -310,8 +512,16 @@ private fun ChecklistItemRow(
     item: ChecklistItem,
     shouldRequestFocus: Boolean,
     onFocusRequested: () -> Unit,
+    showDragHandle: Boolean,
+    dragTranslationY: Float,
+    isDragging: Boolean,
+    onMeasuredHeight: (Int) -> Unit,
+    onDragStart: () -> Unit,
+    onDragDelta: (Float) -> Unit,
+    onDragEnd: () -> Unit,
     onToggle: () -> Unit,
     onTextChange: (String) -> Unit,
+    onEnterPressed: () -> Unit,
     onRemove: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -324,9 +534,42 @@ private fun ChecklistItemRow(
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .zIndex(if (isDragging) 1f else 0f)
+            .graphicsLayer {
+                translationY = dragTranslationY
+                alpha = if (isDragging) 0.92f else 1f
+            }
+            .onSizeChanged { onMeasuredHeight(it.height) },
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (showDragHandle) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .pointerInput(item.id) {
+                        detectDragGestures(
+                            onDragStart = { onDragStart() },
+                            onDragEnd = { onDragEnd() },
+                            onDragCancel = { onDragEnd() },
+                            onDrag = { change, dragAmount ->
+                                change.consume()
+                                onDragDelta(dragAmount.y)
+                            }
+                        )
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_drag_handle),
+                    contentDescription = "Reorder item",
+                    tint = SecondaryText.copy(alpha = 0.55f),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
         Checkbox(
             checked = item.isChecked,
             onCheckedChange = { onToggle() },
@@ -339,7 +582,17 @@ private fun ChecklistItemRow(
 
         BasicTextField(
             value = item.text,
-            onValueChange = onTextChange,
+            onValueChange = { updated ->
+                if (updated.contains('\n')) {
+                    onTextChange(updated.replace("\n", ""))
+                    onEnterPressed()
+                } else {
+                    onTextChange(updated)
+                }
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { onEnterPressed() }),
             textStyle = TextStyle(
                 color = if (item.isChecked) SecondaryText else PrimaryText,
                 fontSize = MaterialTheme.typography.bodyLarge.fontSize,

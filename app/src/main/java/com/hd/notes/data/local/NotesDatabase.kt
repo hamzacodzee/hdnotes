@@ -16,7 +16,7 @@ import com.hd.notes.data.local.entity.NoteVersionEntity
  */
 @Database(
     entities = [NoteEntity::class, NoteVersionEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class NotesDatabase : RoomDatabase() {
@@ -51,13 +51,24 @@ abstract class NotesDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `notes` ADD COLUMN `colorKey` TEXT NOT NULL DEFAULT 'default'"
+                )
+                db.execSQL(
+                    "ALTER TABLE `note_versions` ADD COLUMN `colorKey` TEXT NOT NULL DEFAULT 'default'"
+                )
+            }
+        }
+
         fun create(context: Context): NotesDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 NotesDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
         }
     }

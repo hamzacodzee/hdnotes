@@ -4,6 +4,7 @@ import com.hd.notes.domain.model.BackupNote
 import com.hd.notes.domain.model.BackupNoteVersion
 import com.hd.notes.domain.model.BackupPayload
 import com.hd.notes.domain.model.ChecklistItem
+import com.hd.notes.domain.model.NoteColor
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -91,6 +92,7 @@ object BackupSerializer {
             put("content", note.content)
             put("isChecklist", note.isChecklist)
             put("checklistItems", checklistToJson(note.checklistItems))
+            put("colorKey", note.colorKey)
             put("createdAt", note.createdAt)
             put("updatedAt", note.updatedAt)
             put("versions", JSONArray().apply {
@@ -107,6 +109,7 @@ object BackupSerializer {
             put("content", version.content)
             put("isChecklist", version.isChecklist)
             put("checklistItems", checklistToJson(version.checklistItems))
+            put("colorKey", version.colorKey)
             put("noteCreatedAt", version.noteCreatedAt)
             put("noteUpdatedAt", version.noteUpdatedAt)
             put("savedAt", version.savedAt)
@@ -151,6 +154,7 @@ object BackupSerializer {
             content = obj.optString("content", ""),
             isChecklist = obj.optBoolean("isChecklist", false),
             checklistItems = parseChecklist(obj.optJSONArray("checklistItems")),
+            colorKey = NoteColor.fromKey(obj.optString("colorKey", NoteColor.DEFAULT.key)).key,
             createdAt = createdAt,
             updatedAt = updatedAt,
             versions = versions
@@ -163,6 +167,7 @@ object BackupSerializer {
             content = obj.optString("content", ""),
             isChecklist = obj.optBoolean("isChecklist", false),
             checklistItems = parseChecklist(obj.optJSONArray("checklistItems")),
+            colorKey = NoteColor.fromKey(obj.optString("colorKey", NoteColor.DEFAULT.key)).key,
             noteCreatedAt = obj.optLong("noteCreatedAt", 0L),
             noteUpdatedAt = obj.optLong("noteUpdatedAt", 0L),
             savedAt = obj.optLong("savedAt", 0L)

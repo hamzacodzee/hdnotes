@@ -28,6 +28,7 @@ data class NoteVersionEntity(
     val content: String,
     val isChecklist: Boolean,
     val checklistJson: String,
+    val colorKey: String = "default",
     val noteCreatedAt: Long,
     val noteUpdatedAt: Long,
     val savedAt: Long
