@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.hd.notes.domain.model.ChecklistItem
 import com.hd.notes.domain.model.Note
 import com.hd.notes.domain.repository.NoteRepository
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,7 +46,8 @@ data class NoteEditorUiState(
  */
 class NoteEditorViewModel(
     private val noteId: Long,
-    private val noteRepository: NoteRepository
+    private val noteRepository: NoteRepository,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NoteEditorUiState())
@@ -185,7 +187,7 @@ class NoteEditorViewModel(
         val currentId = _uiState.value.id
         _uiState.update { it.copy(isDeleted = true) }
         if (currentId > 0L) {
-            CoroutineScope(Dispatchers.IO).launch {
+            CoroutineScope(ioDispatcher).launch {
                 noteRepository.deleteNote(currentId)
             }
         }
@@ -196,7 +198,7 @@ class NoteEditorViewModel(
         val state = _uiState.value
         if (!state.isLoaded || state.isDeleted) return
 
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(ioDispatcher).launch {
             persistNote(state)
         }
     }
@@ -222,7 +224,7 @@ class NoteEditorViewModel(
             return
         }
 
-        val savedId = withContext(Dispatchers.IO + NonCancellable) {
+        val savedId = withContext(ioDispatcher + NonCancellable) {
             val id = noteRepository.saveNote(candidate)
             val savedNote = noteRepository.getNoteById(id)
             if (savedNote != null) {

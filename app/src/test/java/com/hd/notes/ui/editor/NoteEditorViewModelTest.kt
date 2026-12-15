@@ -42,7 +42,7 @@ class NoteEditorViewModelTest {
     @Test
     fun newNote_autoSavesAfterDebounce_andIgnoresEmptyNotes() = runTest {
         val repo = InMemoryNoteRepository()
-        val viewModel = NoteEditorViewModel(0L, repo)
+        val viewModel = NoteEditorViewModel(0L, repo, testDispatcher)
         advanceUntilIdle()
 
         // Empty note should not be saved.
@@ -65,7 +65,7 @@ class NoteEditorViewModelTest {
     @Test
     fun checklistOperations_addToggleEditRemove() = runTest {
         val repo = InMemoryNoteRepository()
-        val viewModel = NoteEditorViewModel(0L, repo)
+        val viewModel = NoteEditorViewModel(0L, repo, testDispatcher)
         advanceUntilIdle()
 
         viewModel.onToggleChecklistMode()

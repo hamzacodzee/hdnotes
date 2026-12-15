@@ -3,4 +3,4 @@
 -keepclassmembers class * {
     @androidx.room.ColumnInfo <fields>;
 }
-
+-keep class com.hd.notes.widget.** { *; }
