@@ -17,11 +17,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -119,7 +119,7 @@ fun NoteEditorScreen(
                     IconButton(onClick = viewModel::onToggleChecklistMode) {
                         Icon(
                             imageVector = if (uiState.isChecklist) {
-                                Icons.Outlined.Notes
+                                Icons.AutoMirrored.Outlined.Notes
                             } else {
                                 Icons.Default.CheckBox
                             },
