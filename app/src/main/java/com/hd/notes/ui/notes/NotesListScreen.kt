@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -31,9 +30,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hd.notes.R
 import com.hd.notes.domain.model.Note
 import com.hd.notes.ui.theme.BackgroundBlack
 import com.hd.notes.ui.theme.DividerDark
@@ -71,7 +72,7 @@ fun NotesListScreen(
                 actions = {
                     IconButton(onClick = onOpenBackup) {
                         Icon(
-                            imageVector = Icons.Outlined.SettingsBackupRestore,
+                            painter = painterResource(R.drawable.ic_backup),
                             contentDescription = "Backup & Restore",
                             tint = SecondaryText
                         )

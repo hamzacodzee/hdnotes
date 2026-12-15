@@ -17,12 +17,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -48,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -55,6 +52,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hd.notes.R
 import com.hd.notes.domain.model.ChecklistItem
 import com.hd.notes.ui.theme.BackgroundBlack
 import com.hd.notes.ui.theme.DangerRed
@@ -122,11 +120,13 @@ fun NoteEditorScreen(
                 actions = {
                     IconButton(onClick = viewModel::onToggleChecklistMode) {
                         Icon(
-                            imageVector = if (uiState.isChecklist) {
-                                Icons.AutoMirrored.Outlined.Notes
-                            } else {
-                                Icons.Default.CheckBox
-                            },
+                            painter = painterResource(
+                                if (uiState.isChecklist) {
+                                    R.drawable.ic_notes
+                                } else {
+                                    R.drawable.ic_checkbox
+                                }
+                            ),
                             contentDescription = if (uiState.isChecklist) {
                                 "Switch to plain text"
                             } else {
@@ -144,7 +144,7 @@ fun NoteEditorScreen(
                             }
                         ) {
                             Icon(
-                                imageVector = Icons.Default.History,
+                                painter = painterResource(R.drawable.ic_history),
                                 contentDescription = "Version history",
                                 tint = SecondaryText
                             )
@@ -154,7 +154,7 @@ fun NoteEditorScreen(
                     if (uiState.id > 0L || uiState.toNote().hasContent()) {
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(
-                                imageVector = Icons.Default.DeleteOutline,
+                                painter = painterResource(R.drawable.ic_delete),
                                 contentDescription = "Delete note",
                                 tint = SecondaryText
                             )

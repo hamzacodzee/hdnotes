@@ -21,8 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckBox
-import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -43,10 +41,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hd.notes.R
 import com.hd.notes.domain.model.NoteVersion
 import com.hd.notes.ui.theme.BackgroundBlack
 import com.hd.notes.ui.theme.DividerDark
@@ -293,11 +293,13 @@ private fun VersionPreviewDialog(
                             items.forEach { item ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        imageVector = if (item.isChecked) {
-                                            Icons.Default.CheckBox
-                                        } else {
-                                            Icons.Default.CheckBoxOutlineBlank
-                                        },
+                                        painter = painterResource(
+                                            if (item.isChecked) {
+                                                R.drawable.ic_checkbox
+                                            } else {
+                                                R.drawable.ic_checkbox_outline
+                                            }
+                                        ),
                                         contentDescription = null,
                                         tint = if (item.isChecked) MutedBlueAccent else SecondaryText,
                                         modifier = Modifier.size(18.dp)
