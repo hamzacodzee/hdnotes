@@ -20,7 +20,7 @@ object WidgetNoteMappingStore {
 
     fun setNoteId(context: Context, appWidgetId: Int, noteId: Long) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putLong("$KEY_PREFIX$appWidgetId", noteId).apply()
+        prefs.edit().putLong("$KEY_PREFIX$appWidgetId", noteId).commit()
     }
 
     fun removeWidget(context: Context, appWidgetId: Int) {

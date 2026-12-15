@@ -96,13 +96,16 @@ class NoteWidgetConfigActivity : ComponentActivity() {
     }
 
     private fun selectNoteAndFinish(noteId: Long) {
-        WidgetNoteMappingStore.setNoteId(this, appWidgetId, noteId)
+        val appContext = applicationContext
+        WidgetNoteMappingStore.setNoteId(appContext, appWidgetId, noteId)
+        val resultValue = Intent().apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        }
+        setResult(RESULT_OK, resultValue)
         lifecycleScope.launch {
-            WidgetRefreshManager.refreshWidgetById(this@NoteWidgetConfigActivity, appWidgetId)
-            val resultValue = Intent().apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            runCatching {
+                WidgetRefreshManager.refreshWidgetById(appContext, appWidgetId)
             }
-            setResult(RESULT_OK, resultValue)
             finish()
         }
     }

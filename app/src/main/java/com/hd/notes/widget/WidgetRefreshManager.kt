@@ -10,29 +10,27 @@ import androidx.glance.appwidget.updateAll
 object WidgetRefreshManager {
 
     suspend fun refreshWidgets(context: Context, noteId: Long? = null) {
+        val appContext = context.applicationContext
         val widget = NoteWidget()
         if (noteId == null) {
-            widget.updateAll(context)
+            widget.updateAll(appContext)
             return
         }
 
-        val manager = GlanceAppWidgetManager(context)
-        val glanceIds = manager.getGlanceIds(NoteWidget::class.java)
-        for (glanceId in glanceIds) {
-            val appWidgetId = manager.getAppWidgetId(glanceId)
-            val mappedNoteId = WidgetNoteMappingStore.getNoteId(context, appWidgetId)
-            if (mappedNoteId == noteId) {
-                widget.update(context, glanceId)
+        val manager = GlanceAppWidgetManager(appContext)
+        val mappedWidgetIds = WidgetNoteMappingStore.getWidgetIdsForNote(appContext, noteId)
+        for (appWidgetId in mappedWidgetIds) {
+            runCatching {
+                val glanceId = manager.getGlanceIdBy(appWidgetId)
+                widget.update(appContext, glanceId)
             }
         }
     }
 
     suspend fun refreshWidgetById(context: Context, appWidgetId: Int) {
-        val manager = GlanceAppWidgetManager(context)
-        val glanceId = manager.getGlanceIds(NoteWidget::class.java)
-            .firstOrNull { manager.getAppWidgetId(it) == appWidgetId }
-            ?: return
-        NoteWidget().update(context, glanceId)
+        val appContext = context.applicationContext
+        val manager = GlanceAppWidgetManager(appContext)
+        val glanceId = manager.getGlanceIdBy(appWidgetId)
+        NoteWidget().update(appContext, glanceId)
     }
 }
-
